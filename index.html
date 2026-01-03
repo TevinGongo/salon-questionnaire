@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire de Découverte Client - Salon de Luxe</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #f5f5f5;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 2px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 60px 40px;
+            text-align: center;
+            border-bottom: 3px solid #d4af37;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #d4af37;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .header .subtitle {
+            font-size: 18px;
+            color: #f5f5f5;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .client-info {
+            background: #f9f9f9;
+            padding: 30px 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .client-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 2px;
+            font-size: 16px;
+            font-family: 'Georgia', serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .content {
+            padding: 50px 40px;
+            color: #2d2d2d;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 28px;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #d4af37;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        .question {
+            margin-bottom: 35px;
+            background: #fafafa;
+            padding: 25px;
+            border-left: 4px solid #d4af37;
+            border-radius: 2px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .options {
+            margin: 15px 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 2px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f5f5f5;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #d4af37;
+        }
+
+        .option label {
+            cursor: pointer;
+            font-size: 16px;
+            color: #2d2d2d;
+            flex: 1;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 2px;
+            font-size: 16px;
+            font-family: 'Georgia', serif;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .comment-box {
+            margin-top: 15px;
+        }
+
+        .comment-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .actions {
+            position: sticky;
+            bottom: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 25px 40px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-top: 3px solid #d4af37;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            font-family: 'Georgia', serif;
+            border: 2px solid #d4af37;
+            background: transparent;
+            color: #d4af37;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border-radius: 2px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #d4af37;
+            color: #1a1a1a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-primary {
+            background: #d4af37;
+            color: #1a1a1a;
+        }
+
+        .btn-primary:hover {
+            background: #c9a532;
+        }
+
+        .save-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 2px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideIn 0.3s;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .progress-indicator {
+            background: #e0e0e0;
+            height: 4px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37 0%, #f4d03f 100%);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        @media print {
+            .actions, .progress-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+            .content {
+                padding: 30px 20px;
+            }
+            .section-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-indicator">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="save-notification" id="saveNotification">
+        ✓ Réponses sauvegardées automatiquement
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Questionnaire de Découverte</h1>
+            <div class="subtitle">Audit Stratégique - Salon de Luxe</div>
+        </div>
+
+        <div class="client-info">
+            <div class="client-info-grid">
+                <div class="form-group">
+                    <label>Nom du Salon</label>
+                    <input type="text" id="salonName" placeholder="Salon Rodolphe">
+                </div>
+                <div class="form-group">
+                    <label>Interlocuteur Principal</label>
+                    <input type="text" id="contactName" placeholder="Nom et Prénom">
+                </div>
+                <div class="form-group">
+                    <label>Date de l'Entretien</label>
+                    <input type="date" id="meetingDate">
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="questionnaire">
+            <!-- Section 1: Fondamentaux Business -->
+            <div class="section">
+                <h2 class="section-title">1. Fondamentaux Business (Non-Négociables)</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Qui est le propriétaire et décideur principal ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q1_1" value="owner_alone" id="q1_1_a">
+                            <label for="q1_1_a">Propriétaire unique avec décision pleine</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_1" value="shared" id="q1_1_b">
+                            <label for="q1_1_b">Décisions partagées avec associés/famille</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_1" value="complex" id="q1_1_c">
+                            <label for="q1_1_c">Structure décisionnelle complexe</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Précisions / Commentaires</label>
+                        <textarea name="q1_1_comment" placeholder="Détails sur la structure décisionnelle..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous ouvert à des partenaires externes pour le marketing/tech, ou préférez-vous garder le contrôle total en interne ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q1_2" value="open_external" id="q1_2_a">
+                            <label for="q1_2_a">Ouvert aux partenaires externes</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_2" value="prefer_internal" id="q1_2_b">
+                            <label for="q1_2_b">Préférence pour contrôle interne</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_2" value="hybrid" id="q1_2_c">
+                            <label for="q1_2_c">Approche hybride selon les domaines</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Commentaires</label>
+                        <textarea name="q1_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Le salon est-il rentable aujourd'hui ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q1_3" value="profitable_growing" id="q1_3_a">
+                            <label for="q1_3_a">Oui, en croissance</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_3" value="profitable_stable" id="q1_3_b">
+                            <label for="q1_3_b">Oui, stable</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_3" value="profitable_declining" id="q1_3_c">
+                            <label for="q1_3_c">Oui, mais en déclin</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_3" value="breakeven" id="q1_3_d">
+                            <label for="q1_3_d">À l'équilibre</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1_3" value="unprofitable" id="q1_3_e">
+                            <label for="q1_3_e">Non rentable</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails sur la rentabilité</label>
+                        <textarea name="q1_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Répartition approximative du chiffre d'affaires :</div>
+                    <div class="comment-box">
+                        <label class="comment-label">% Coiffure homme :</label>
+                        <textarea name="q1_4_hair" style="min-height: 50px;" placeholder="Ex: 70%"></textarea>
+                    </div>
+                    <div class="comment-box" style="margin-top: 10px;">
+                        <label class="comment-label">% Services esthétiques :</label>
+                        <textarea name="q1_4_aesthetic" style="min-height: 50px;" placeholder="Ex: 30%"></textarea>
+                    </div>
+                    <div class="comment-box" style="margin-top: 10px;">
+                        <label class="comment-label">Commentaires / Autres sources de revenus :</label>
+                        <textarea name="q1_4_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Quels sont vos services les plus rentables par heure de travail ?</div>
+                    <div class="comment-box">
+                        <textarea name="q1_5" placeholder="Détaillez les services avec leur rentabilité respective..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Ticket moyen actuel :</div>
+                    <div class="comment-box">
+                        <label class="comment-label">Coupe homme :</label>
+                        <textarea name="q1_6_haircut" style="min-height: 50px;" placeholder="Ex: 45€"></textarea>
+                    </div>
+                    <div class="comment-box" style="margin-top: 10px;">
+                        <label class="comment-label">Service esthétique :</label>
+                        <textarea name="q1_6_aesthetic" style="min-height: 50px;" placeholder="Ex: 80€"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Jours et heures d'ouverture actuels ?</div>
+                    <div class="comment-box">
+                        <textarea name="q1_7" placeholder="Ex: Lun-Sam 9h-19h, fermé dimanche..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Avec votre équipe actuelle, combien de clients pouvez-vous servir par jour à capacité maximale ?</div>
+                    <div class="comment-box">
+                        <textarea name="q1_8" placeholder="Nombre de clients/jour et détails sur la capacité..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Clients & Positionnement -->
+            <div class="section">
+                <h2 class="section-title">2. Clients & Positionnement</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Qui est votre client idéal pour les services de coiffure homme ?</div>
+                    <div class="comment-box">
+                        <textarea name="q2_1" placeholder="Âge, profession, style de vie, habitudes, quartier..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Qui est votre client idéal pour les services esthétiques ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q2_2_men" id="q2_2_a">
+                            <label for="q2_2_a">Hommes</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q2_2_women" id="q2_2_b">
+                            <label for="q2_2_b">Femmes</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q2_2_mixed" id="q2_2_c">
+                            <label for="q2_2_c">Mixte</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Profil détaillé (âge, profession, style de vie...)</label>
+                        <textarea name="q2_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Comment voyez-vous votre positionnement aujourd'hui ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_3" value="luxury" id="q2_3_a">
+                            <label for="q2_3_a">Luxe / Premium</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_3" value="heritage" id="q2_3_b">
+                            <label for="q2_3_b">Héritage / Traditionnel</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_3" value="discreet_elite" id="q2_3_c">
+                            <label for="q2_3_c">Élite discrète</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_3" value="modern_premium" id="q2_3_d">
+                            <label for="q2_3_d">Premium moderne</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Précisions sur le positionnement</label>
+                        <textarea name="q2_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Pourquoi vos clients les plus fidèles choisissent-ils votre salon plutôt que la concurrence ?</div>
+                    <div class="comment-box">
+                        <textarea name="q2_4" placeholder="Éléments différenciateurs clés..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Vos clients sont principalement :</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_5" value="local" id="q2_5_a">
+                            <label for="q2_5_a">Locaux, à distance de marche</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_5" value="citywide" id="q2_5_b">
+                            <label for="q2_5_b">De toute la ville de Bruxelles</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_5" value="business" id="q2_5_c">
+                            <label for="q2_5_c">Professionnels du quartier d'affaires</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_5" value="mixed" id="q2_5_d">
+                            <label for="q2_5_d">Mix des trois</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails sur la provenance des clients</label>
+                        <textarea name="q2_5_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Collectez-vous actuellement les données clients (noms, téléphones, emails) ? Si oui, comment ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_6" value="systematic" id="q2_6_a">
+                            <label for="q2_6_a">Oui, de manière systématique</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_6" value="partial" id="q2_6_b">
+                            <label for="q2_6_b">Oui, mais partiellement</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_6" value="no" id="q2_6_c">
+                            <label for="q2_6_c">Non, pas actuellement</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Méthode de collecte et taux de capture</label>
+                        <textarea name="q2_6_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Suivez-vous la fréquence de visite de vos clients ? Quelle est la fréquence moyenne ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_7" value="track_yes" id="q2_7_a">
+                            <label for="q2_7_a">Oui, nous suivons la fréquence</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_7" value="track_no" id="q2_7_b">
+                            <label for="q2_7_b">Non, pas de suivi systématique</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Fréquence moyenne et observations</label>
+                        <textarea name="q2_7_comment" placeholder="Ex: toutes les 3-4 semaines..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Avez-vous des clients qui ont disparu sans que vous sachiez pourquoi ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_8" value="yes_many" id="q2_8_a">
+                            <label for="q2_8_a">Oui, c'est fréquent</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_8" value="yes_some" id="q2_8_b">
+                            <label for="q2_8_b">Oui, quelques-uns</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_8" value="no" id="q2_8_c">
+                            <label for="q2_8_c">Non, très rare</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails et hypothèses</label>
+                        <textarea name="q2_8_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Les clients recommandent-ils votre salon ? Suivez-vous ou incitez-vous les recommandations ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2_9" value="track_incentivize" id="q2_9_a">
+                            <label for="q2_9_a">Oui, suivi et incitation active</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_9" value="happens_naturally" id="q2_9_b">
+                            <label for="q2_9_b">Ça arrive naturellement, sans suivi</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2_9" value="rare" id="q2_9_c">
+                            <label for="q2_9_c">Rare ou inconnu</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Système de parrainage ou méthode</label>
+                        <textarea name="q2_9_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Problématique Services Esthétiques -->
+            <div class="section">
+                <h2 class="section-title">3. Problématique Services Esthétiques (Critique)</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Quels services esthétiques proposez-vous exactement ?</div>
+                    <div class="comment-box">
+                        <textarea name="q3_1" placeholder="Liste détaillée des services esthétiques..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Qui réalise ces services ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3_2" value="same_team" id="q3_2_a">
+                            <label for="q3_2_a">La même équipe que la coiffure</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_2" value="dedicated_person" id="q3_2_b">
+                            <label for="q3_2_b">Une personne dédiée</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_2" value="external" id="q3_2_c">
+                            <label for="q3_2_c">Partenaire externe / sous-traitance</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Niveau de formation et certifications</label>
+                        <textarea name="q3_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• L'équipe esthétique a-t-elle le même niveau de formation/certification que l'équipe coiffure ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3_2b" value="same_level" id="q3_2b_a">
+                            <label for="q3_2b_a">Oui, niveau équivalent</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_2b" value="lower" id="q3_2b_b">
+                            <label for="q3_2b_b">Niveau inférieur</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_2b" value="higher" id="q3_2b_c">
+                            <label for="q3_2b_c">Niveau supérieur</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails sur les qualifications</label>
+                        <textarea name="q3_2b_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Ces services sont-ils clairement visibles dans votre espace salon ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q3_3_signage" id="q3_3_a">
+                            <label for="q3_3_a">Signalétique claire</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_3_dedicated" id="q3_3_b">
+                            <label for="q3_3_b">Espace dédié visible</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_3_displays" id="q3_3_c">
+                            <label for="q3_3_c">Supports visuels / displays</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_3_none" id="q3_3_d">
+                            <label for="q3_3_d">Pas vraiment visible</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Description de la visibilité actuelle</label>
+                        <textarea name="q3_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Pourquoi pensez-vous que les clients ne réservent pas autant ces services que souhaité ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q3_4_price" id="q3_4_a">
+                            <label for="q3_4_a">Problème de prix</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_4_trust" id="q3_4_b">
+                            <label for="q3_4_b">Problème de confiance / crédibilité</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_4_awareness" id="q3_4_c">
+                            <label for="q3_4_c">Manque de notoriété / connaissance</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q3_4_explanation" id="q3_4_d">
+                            <label for="q3_4_d">Explication floue ou insuffisante</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Analyse détaillée du problème</label>
+                        <textarea name="q3_4_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Vos tarifs esthétiques sont-ils compétitifs par rapport aux cliniques esthétiques spécialisées de Bruxelles ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3_4b" value="competitive" id="q3_4b_a">
+                            <label for="q3_4b_a">Oui, compétitifs</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_4b" value="higher" id="q3_4b_b">
+                            <label for="q3_4b_b">Plus élevés</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_4b" value="lower" id="q3_4b_c">
+                            <label for="q3_4b_c">Plus bas</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_4b" value="unknown" id="q3_4b_d">
+                            <label for="q3_4b_d">Ne sais pas / pas comparé</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Analyse comparative des prix</label>
+                        <textarea name="q3_4b_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Vos clients coiffure existants savent-ils que ces services esthétiques existent ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3_5" value="yes_all" id="q3_5_a">
+                            <label for="q3_5_a">Oui, la plupart le savent</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_5" value="some" id="q3_5_b">
+                            <label for="q3_5_b">Certains seulement</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3_5" value="no" id="q3_5_c">
+                            <label for="q3_5_c">Probablement pas</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Comment le savez-vous ? Retours clients ?</label>
+                        <textarea name="q3_5_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Historique & Appétence Marketing -->
+            <div class="section">
+                <h2 class="section-title">4. Historique & Appétence Marketing</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Avez-vous déjà investi en marketing auparavant ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q4_1_ads" id="q4_1_a">
+                            <label for="q4_1_a">Publicités (Google, Facebook, Instagram...)</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q4_1_agencies" id="q4_1_b">
+                            <label for="q4_1_b">Agences marketing</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q4_1_consultants" id="q4_1_c">
+                            <label for="q4_1_c">Consultants</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q4_1_none" id="q4_1_d">
+                            <label for="q4_1_d">Jamais investi en marketing</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Résultats et retour d'expérience</label>
+                        <textarea name="q4_1_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous généralement sceptique sur le marketing digital, ou ouvert si l'approche est sérieuse et mesurable ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4_2" value="open" id="q4_2_a">
+                            <label for="q4_2_a">Ouvert si approche professionnelle</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_2" value="skeptical" id="q4_2_b">
+                            <label for="q4_2_b">Plutôt sceptique</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_2" value="very_skeptical" id="q4_2_c">
+                            <label for="q4_2_c">Très sceptique / brûlé par le passé</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_2" value="enthusiastic" id="q4_2_d">
+                            <label for="q4_2_d">Enthousiaste et prêt à investir</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Précisions sur votre position</label>
+                        <textarea name="q4_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Quel est le budget mensuel réaliste que vous seriez à l'aise d'investir pour faire croître le salon ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4_3" value="500_1000" id="q4_3_a">
+                            <label for="q4_3_a">500-1000€ / mois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_3" value="1000_2500" id="q4_3_b">
+                            <label for="q4_3_b">1000-2500€ / mois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_3" value="2500_5000" id="q4_3_c">
+                            <label for="q4_3_c">2500-5000€ / mois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_3" value="5000_plus" id="q4_3_d">
+                            <label for="q4_3_d">5000€+ / mois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_3" value="undecided" id="q4_3_e">
+                            <label for="q4_3_e">À déterminer selon ROI démontré</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Conditions et précisions budgétaires</label>
+                        <textarea name="q4_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• En termes de croissance, préférez-vous :</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4_4" value="slow_safe" id="q4_4_a">
+                            <label for="q4_4_a">Croissance lente mais sûre</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_4" value="fast_experiment" id="q4_4_b">
+                            <label for="q4_4_b">Croissance rapide avec tests et expérimentations</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_4" value="balanced" id="q4_4_c">
+                            <label for="q4_4_c">Approche équilibrée</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Votre vision de la croissance</label>
+                        <textarea name="q4_4_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous personnellement prêt à apparaître en photo/vidéo (interviews, témoignages), et votre équipe est-elle ouverte à cela ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4_5" value="yes_all" id="q4_5_a">
+                            <label for="q4_5_a">Oui, moi et l'équipe sommes ouverts</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_5" value="owner_only" id="q4_5_b">
+                            <label for="q4_5_b">Moi oui, équipe réticente</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_5" value="team_only" id="q4_5_c">
+                            <label for="q4_5_c">Équipe oui, moi réticent</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4_5" value="no" id="q4_5_d">
+                            <label for="q4_5_d">Non, préférons rester discrets</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Précisions et conditions</label>
+                        <textarea name="q4_5_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Site Web & Réservation -->
+            <div class="section">
+                <h2 class="section-title">5. Site Web & Réservation</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Souhaitez-vous que la réservation en ligne devienne un outil central pour votre salon, ou cela vous inquiète-t-il ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q5_1" value="central_tool" id="q5_1_a">
+                            <label for="q5_1_a">Oui, je veux en faire un outil central</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_1" value="concerned" id="q5_1_b">
+                            <label for="q5_1_b">Cela m'inquiète (no-shows, perte de contrôle...)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_1" value="complementary" id="q5_1_c">
+                            <label for="q5_1_c">Comme outil complémentaire, pas principal</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Préoccupations ou attentes spécifiques</label>
+                        <textarea name="q5_1_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Quel est votre flux de réservation préféré pour les clients ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q5_2" value="fixed_slots" id="q5_2_a">
+                            <label for="q5_2_a">Créneaux fixes avec confirmation automatique</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_2" value="callback" id="q5_2_b">
+                            <label for="q5_2_b">Demande de réservation → rappel de notre part</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_2" value="manual_approval" id="q5_2_c">
+                            <label for="q5_2_c">Approbation manuelle avant confirmation</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Raison de cette préférence</label>
+                        <textarea name="q5_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous ouvert aux réservations via WhatsApp ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q5_3" value="yes_prefer" id="q5_3_a">
+                            <label for="q5_3_a">Oui, je préfère même cela</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_3" value="yes_open" id="q5_3_b">
+                            <label for="q5_3_b">Oui, ouvert à l'idée</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_3" value="unsure" id="q5_3_c">
+                            <label for="q5_3_c">Pas sûr / besoin de comprendre comment</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5_3" value="no" id="q5_3_d">
+                            <label for="q5_3_d">Non, je préfère d'autres canaux</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Commentaires</label>
+                        <textarea name="q5_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Souhaitez-vous que votre présence digitale soit multilingue ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q5_4_fr" id="q5_4_a">
+                            <label for="q5_4_a">Français</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q5_4_en" id="q5_4_b">
+                            <label for="q5_4_b">Anglais</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q5_4_nl" id="q5_4_c">
+                            <label for="q5_4_c">Néerlandais</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q5_4_other" id="q5_4_d">
+                            <label for="q5_4_d">Autre(s)</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Langues prioritaires et raisons</label>
+                        <textarea name="q5_4_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: Réseaux Sociaux & Image de Marque -->
+            <div class="section">
+                <h2 class="section-title">6. Réseaux Sociaux & Image de Marque</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Êtes-vous conscient que votre Instagram actuel ne reflète pas totalement une image luxe / haut de gamme, ou pensez-vous qu'il correspond déjà à votre positionnement ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q6_1" value="aware_needs_work" id="q6_1_a">
+                            <label for="q6_1_a">Conscient, je sais qu'il faut améliorer</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6_1" value="matches_positioning" id="q6_1_b">
+                            <label for="q6_1_b">Je pense qu'il correspond déjà</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6_1" value="unsure" id="q6_1_c">
+                            <label for="q6_1_c">Pas sûr / besoin d'un regard externe</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Votre perception de votre présence actuelle</label>
+                        <textarea name="q6_1_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous prêt à :</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q6_2_rebrand" id="q6_2_a">
+                            <label for="q6_2_a">Retravailler ou affiner votre identité visuelle</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q6_2_photos" id="q6_2_b">
+                            <label for="q6_2_b">Investir dans photos/vidéos professionnelles (salon, équipe, travail)</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Budget et conditions pour ces investissements</label>
+                        <textarea name="q6_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Si nous devions nous concentrer sur une plateforme d'abord, laquelle choisiriez-vous ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q6_3" value="instagram" id="q6_3_a">
+                            <label for="q6_3_a">Instagram</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6_3" value="google" id="q6_3_b">
+                            <label for="q6_3_b">Google (Maps + avis)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6_3" value="both" id="q6_3_c">
+                            <label for="q6_3_c">Les deux en simultané</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6_3" value="other" id="q6_3_d">
+                            <label for="q6_3_d">Autre plateforme</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Raison de ce choix</label>
+                        <textarea name="q6_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Sentez-vous que certains concurrents à Bruxelles semblent plus forts que vous en ligne ? Si oui, lesquels ?</div>
+                    <div class="comment-box">
+                        <textarea name="q6_4" placeholder="Noms des concurrents et ce qui les rend plus forts..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Concurrence & Position Marché -->
+            <div class="section">
+                <h2 class="section-title">7. Concurrence & Position Marché</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Pouvez-vous nommer vos 3 principaux concurrents à Bruxelles (coiffure homme et services esthétiques) ?</div>
+                    <div class="comment-box">
+                        <textarea name="q7_1" placeholder="1. ... 2. ... 3. ..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Que pensez-vous que ces concurrents font mieux que vous en termes de :</div>
+                    <div class="comment-box">
+                        <label class="comment-label">Marketing et présence en ligne :</label>
+                        <textarea name="q7_2_marketing" style="min-height: 70px;"></textarea>
+                    </div>
+                    <div class="comment-box" style="margin-top: 10px;">
+                        <label class="comment-label">Expérience client ou offre de services :</label>
+                        <textarea name="q7_2_experience" style="min-height: 70px;"></textarea>
+                    </div>
+                    <div class="comment-box" style="margin-top: 10px;">
+                        <label class="comment-label">Stratégie de prix :</label>
+                        <textarea name="q7_2_pricing" style="min-height: 70px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Avez-vous déjà visité un concurrent en "client mystère" pour comprendre leur approche ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7_3" value="yes_multiple" id="q7_3_a">
+                            <label for="q7_3_a">Oui, plusieurs fois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_3" value="yes_once" id="q7_3_b">
+                            <label for="q7_3_b">Oui, une ou deux fois</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_3" value="no_but_interested" id="q7_3_c">
+                            <label for="q7_3_c">Non, mais bonne idée</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_3" value="no" id="q7_3_d">
+                            <label for="q7_3_d">Non, jamais</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Observations si oui</label>
+                        <textarea name="q7_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Si nous demandions à vos clients les plus fidèles pourquoi ils vous choisissent plutôt que la concurrence, que diraient-ils ?</div>
+                    <div class="comment-box">
+                        <textarea name="q7_4" placeholder="Éléments de différenciation perçus par vos clients..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Que voulez-vous être reconnu dans 2-3 ans que les concurrents ne peuvent pas facilement copier ?</div>
+                    <div class="comment-box">
+                        <textarea name="q7_5" placeholder="Votre vision de différenciation unique..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Avez-vous des services, techniques ou éléments de marque vraiment uniques à votre salon ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7_6" value="yes_strong" id="q7_6_a">
+                            <label for="q7_6_a">Oui, plusieurs éléments uniques forts</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_6" value="yes_some" id="q7_6_b">
+                            <label for="q7_6_b">Oui, quelques éléments</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_6" value="unsure" id="q7_6_c">
+                            <label for="q7_6_c">Pas sûr</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_6" value="no" id="q7_6_d">
+                            <label for="q7_6_d">Non, offre similaire au marché</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails des éléments uniques</label>
+                        <textarea name="q7_6_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Quand quelqu'un cherche "barbier luxe Bruxelles" ou "services esthétiques Bruxelles", apparaissez-vous dans les résultats ? Avez-vous vérifié ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7_7" value="yes_visible" id="q7_7_a">
+                            <label for="q7_7_a">Oui, nous apparaissons bien</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_7" value="sometimes" id="q7_7_b">
+                            <label for="q7_7_b">Parfois, selon les recherches</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_7" value="no" id="q7_7_c">
+                            <label for="q7_7_c">Non, peu ou pas visible</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_7" value="not_checked" id="q7_7_d">
+                            <label for="q7_7_d">Je n'ai jamais vérifié</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Observations sur votre visibilité en ligne</label>
+                        <textarea name="q7_7_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Sentez-vous que votre marque est aussi connue qu'elle le mérite, ou y a-t-il un gap de visibilité ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7_8" value="well_known" id="q7_8_a">
+                            <label for="q7_8_a">Bien connue, correspond à notre qualité</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_8" value="some_gap" id="q7_8_b">
+                            <label for="q7_8_b">Gap modéré, pourrait être mieux</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7_8" value="significant_gap" id="q7_8_c">
+                            <label for="q7_8_c">Gap important, sous-estimés</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Analyse du gap notoriété / qualité</label>
+                        <textarea name="q7_8_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 8: AI & Automatisation -->
+            <div class="section">
+                <h2 class="section-title">8. IA & Automatisation</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Comment voyez-vous l'IA aujourd'hui pour votre salon ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q8_1" value="realistic_tool" id="q8_1_a">
+                            <label for="q8_1_a">Outil réaliste et utile</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_1" value="unclear" id="q8_1_b">
+                            <label for="q8_1_b">Encore flou / "magique"</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_1" value="skeptical" id="q8_1_c">
+                            <label for="q8_1_c">Sceptique / pas convaincu</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_1" value="no_opinion" id="q8_1_d">
+                            <label for="q8_1_d">Pas d'opinion formée</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Votre compréhension et perception de l'IA</label>
+                        <textarea name="q8_1_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Êtes-vous ouvert à implémenter les automatisations suivantes ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="checkbox" name="q8_2_reminders" id="q8_2_a">
+                            <label for="q8_2_a">Rappels automatiques pour réduire les no-shows</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q8_2_missed_calls" id="q8_2_b">
+                            <label for="q8_2_b">Gestion automatique des appels manqués (rappels, WhatsApp)</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q8_2_reviews" id="q8_2_c">
+                            <label for="q8_2_c">Flux de génération d'avis structurés après visites</label>
+                        </div>
+                        <div class="option">
+                            <input type="checkbox" name="q8_2_reactivation" id="q8_2_d">
+                            <label for="q8_2_d">Campagnes de réactivation clients inactifs</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Priorités et réserves éventuelles</label>
+                        <textarea name="q8_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Avez-vous des craintes sur la complexité des outils tech ou le temps nécessaire pour les gérer ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q8_3" value="no_concerns" id="q8_3_a">
+                            <label for="q8_3_a">Non, confiant si bien accompagné</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_3" value="some_concerns" id="q8_3_b">
+                            <label for="q8_3_b">Quelques préoccupations</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_3" value="major_concerns" id="q8_3_c">
+                            <label for="q8_3_c">Préoccupations importantes</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails des préoccupations</label>
+                        <textarea name="q8_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Qui, dans votre équipe, pourrait réalistement gérer ces outils au quotidien ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q8_4" value="owner" id="q8_4_a">
+                            <label for="q8_4_a">Le propriétaire (moi)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_4" value="dedicated_person" id="q8_4_b">
+                            <label for="q8_4_b">Une personne dédiée de l'équipe</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_4" value="shared" id="q8_4_c">
+                            <label for="q8_4_c">Partagé entre plusieurs personnes</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8_4" value="external" id="q8_4_d">
+                            <label for="q8_4_d">Préférence pour gestion externe</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Compétences disponibles et temps allouable</label>
+                        <textarea name="q8_4_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 9: Définition du Succès -->
+            <div class="section">
+                <h2 class="section-title">9. Définition du Succès</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Dans 6 mois, pour vous, une collaboration réussie signifierait quoi exactement ?</div>
+                    <div class="comment-box">
+                        <textarea name="q9_1" placeholder="Objectifs concrets à 6 mois (ex: +X nouveaux clients/mois, agenda rempli à X%, services esthétiques représentent X% du CA...)"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Dans 12 mois, qu'est-ce qui vous ferait dire : "Ce projet valait vraiment le coup" ?</div>
+                    <div class="comment-box">
+                        <textarea name="q9_2" placeholder="Vision de succès à 12 mois..."></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• À l'inverse, qu'est-ce qui serait clairement un échec à vos yeux ?</div>
+                    <div class="comment-box">
+                        <textarea name="q9_3" placeholder="Critères d'échec à éviter absolument..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 10: Contraintes & Risques -->
+            <div class="section">
+                <h2 class="section-title">10. Contraintes & Risques (Souvent Cachés)</h2>
+                
+                <div class="question">
+                    <div class="question-text">• Avez-vous des sensibilités juridiques ou RGPD particulières que nous devons absolument respecter ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10_1" value="yes" id="q10_1_a">
+                            <label for="q10_1_a">Oui, points spécifiques</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_1" value="standard" id="q10_1_b">
+                            <label for="q10_1_b">Contraintes standard, rien de particulier</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_1" value="unsure" id="q10_1_c">
+                            <label for="q10_1_c">Pas sûr / besoin de clarification</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Détails des contraintes légales</label>
+                        <textarea name="q10_1_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Anticipez-vous une résistance interne de votre équipe aux changements marketing ou aux nouveaux outils ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10_2" value="no_resistance" id="q10_2_a">
+                            <label for="q10_2_a">Non, équipe ouverte</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_2" value="some_resistance" id="q10_2_b">
+                            <label for="q10_2_b">Possiblement quelques résistances</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_2" value="significant" id="q10_2_c">
+                            <label for="q10_2_c">Oui, résistance probable</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Nature de la résistance et comment la gérer</label>
+                        <textarea name="q10_2_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Craignez-vous qu'un marketing plus fort et l'automatisation puissent changer "l'âme" ou l'atmosphère de votre salon ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10_3" value="no_concern" id="q10_3_a">
+                            <label for="q10_3_a">Non, pas de crainte</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_3" value="some_concern" id="q10_3_b">
+                            <label for="q10_3_b">Légère préoccupation</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_3" value="significant_concern" id="q10_3_c">
+                            <label for="q10_3_c">Oui, préoccupation importante</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Éléments d'âme/atmosphère à préserver absolument</label>
+                        <textarea name="q10_3_comment"></textarea>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">• Souhaitez-vous une forme d'exclusivité (par exemple, ne pas travailler avec des concurrents directs dans votre zone) ?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10_4" value="yes_required" id="q10_4_a">
+                            <label for="q10_4_a">Oui, condition nécessaire</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_4" value="preferred" id="q10_4_b">
+                            <label for="q10_4_b">Préférable mais pas obligatoire</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10_4" value="no" id="q10_4_c">
+                            <label for="q10_4_c">Non, pas nécessaire</label>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <label class="comment-label">Périmètre d'exclusivité souhaité</label>
+                        <textarea name="q10_4_comment"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" onclick="saveProgress()">💾 Sauvegarder</button>
+            <button class="btn" onclick="loadProgress()">📂 Charger Sauvegarde</button>
+            <button class="btn" onclick="clearForm()">🗑️ Réinitialiser</button>
+            <button class="btn btn-primary" onclick="generateSummary()">📄 Générer Résumé</button>
+            <button class="btn btn-primary" onclick="exportToPDF()">📥 Exporter PDF</button>
+        </div>
+    </div>
+
+    <script>
+        // Auto-save functionality
+        let autoSaveInterval;
+        
+        function initAutoSave() {
+            autoSaveInterval = setInterval(() => {
+                saveProgress(true);
+            }, 60000); // Auto-save every 60 seconds
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('saveNotification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function saveProgress(silent = false) {
+            const formData = {};
+            
+            // Save client info
+            formData.salonName = document.getElementById('salonName').value;
+            formData.contactName = document.getElementById('contactName').value;
+            formData.meetingDate = document.getElementById('meetingDate').value;
+            
+            // Save all form inputs
+            const inputs = document.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked, input[type="text"], input[type="date"], textarea');
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    formData[input.name] = true;
+                } else {
+                    formData[input.name] = input.value;
+                }
+            });
+            
+            localStorage.setItem('questionnaireData', JSON.stringify(formData));
+            if (!silent) {
+                showNotification('✓ Réponses sauvegardées avec succès');
+            }
+        }
+
+        function loadProgress() {
+            const savedData = localStorage.getItem('questionnaireData');
+            if (!savedData) {
+                showNotification('⚠ Aucune sauvegarde trouvée');
+                return;
+            }
+            
+            const formData = JSON.parse(savedData);
+            
+            // Load client info
+            if (formData.salonName) document.getElementById('salonName').value = formData.salonName;
+            if (formData.contactName) document.getElementById('contactName').value = formData.contactName;
+            if (formData.meetingDate) document.getElementById('meetingDate').value = formData.meetingDate;
+            
+            // Load all form inputs
+            Object.keys(formData).forEach(key => {
+                const inputs = document.querySelectorAll(`[name="${key}"]`);
+                inputs.forEach(input => {
+                    if (input.type === 'radio' && input.value === formData[key]) {
+                        input.checked = true;
+                    } else if (input.type === 'checkbox') {
+                        input.checked = formData[key] === true;
+                    } else if (input.tagName === 'TEXTAREA' || input.type === 'text') {
+                        input.value = formData[key] || '';
+                    }
+                });
+            });
+            
+            showNotification('✓ Sauvegarde chargée avec succès');
+        }
+
+        function clearForm() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser tout le formulaire ? Cette action est irréversible.')) {
+                document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+                    input.checked = false;
+                });
+                document.querySelectorAll('textarea, input[type="text"], input[type="date"]').forEach(input => {
+                    input.value = '';
+                });
+                localStorage.removeItem('questionnaireData');
+                showNotification('✓ Formulaire réinitialisé');
+            }
+        }
+
+        function generateSummary() {
+            const formData = {};
+            
+            // Collect client info
+            const salonName = document.getElementById('salonName').value || '[Non renseigné]';
+            const contactName = document.getElementById('contactName').value || '[Non renseigné]';
+            const meetingDate = document.getElementById('meetingDate').value || '[Non renseigné]';
+            
+            // Collect all answers
+            const inputs = document.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked, textarea');
+            inputs.forEach(input => {
+                const questionElement = input.closest('.question');
+                if (questionElement) {
+                    const questionText = questionElement.querySelector('.question-text').textContent;
+                    
+                    if (!formData[questionText]) {
+                        formData[questionText] = [];
+                    }
+                    
+                    if (input.type === 'checkbox') {
+                        const label = input.nextElementSibling;
+                        if (label) formData[questionText].push(label.textContent);
+                    } else if (input.type === 'radio') {
+                        const label = input.nextElementSibling;
+                        if (label) formData[questionText] = [label.textContent];
+                    } else if (input.tagName === 'TEXTAREA' && input.value.trim()) {
+                        formData[questionText].push(input.value.trim());
+                    }
+                }
+            });
+            
+            // Create summary window
+            const summaryWindow = window.open('', '_blank');
+            summaryWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Résumé Questionnaire - ${salonName}</title>
+                    <style>
+                        body {
+                            font-family: 'Georgia', serif;
+                            max-width: 900px;
+                            margin: 40px auto;
+                            padding: 40px;
+                            background: #fff;
+                            color: #2d2d2d;
+                            line-height: 1.8;
+                        }
+                        h1 {
+                            color: #d4af37;
+                            border-bottom: 3px solid #d4af37;
+                            padding-bottom: 15px;
+                            font-size: 36px;
+                            font-weight: 300;
+                            letter-spacing: 2px;
+                        }
+                        h2 {
+                            color: #1a1a1a;
+                            margin-top: 40px;
+                            font-size: 24px;
+                            border-left: 4px solid #d4af37;
+                            padding-left: 15px;
+                        }
+                        .client-info {
+                            background: #f9f9f9;
+                            padding: 20px;
+                            margin-bottom: 30px;
+                            border-left: 4px solid #d4af37;
+                        }
+                        .question-block {
+                            margin-bottom: 25px;
+                            padding: 15px;
+                            background: #fafafa;
+                            border-radius: 4px;
+                        }
+                        .question {
+                            font-weight: 600;
+                            color: #1a1a1a;
+                            margin-bottom: 10px;
+                        }
+                        .answer {
+                            color: #555;
+                            margin-left: 20px;
+                        }
+                        .answer-item {
+                            margin-bottom: 5px;
+                        }
+                        @media print {
+                            body {
+                                margin: 0;
+                                padding: 20px;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>Résumé du Questionnaire de Découverte</h1>
+                    <div class="client-info">
+                        <strong>Salon :</strong> ${salonName}<br>
+                        <strong>Contact :</strong> ${contactName}<br>
+                        <strong>Date :</strong> ${meetingDate}
+                    </div>
+            `);
+            
+            let currentSection = '';
+            Object.keys(formData).forEach(question => {
+                const answers = formData[question];
+                if (answers && answers.length > 0) {
+                    summaryWindow.document.write(`
+                        <div class="question-block">
+                            <div class="question">${question}</div>
+                            <div class="answer">
+                                ${answers.map(ans => `<div class="answer-item">• ${ans}</div>`).join('')}
+                            </div>
+                        </div>
+                    `);
+                }
+            });
+            
+            summaryWindow.document.write('</body></html>');
+            summaryWindow.document.close();
+        }
+
+        function exportToPDF() {
+            // Use jsPDF to export
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const salonName = document.getElementById('salonName').value || '[Non renseigné]';
+            const contactName = document.getElementById('contactName').value || '[Non renseigné]';
+            const meetingDate = document.getElementById('meetingDate').value || '[Non renseigné]';
+            
+            // PDF styling
+            doc.setFontSize(20);
+            doc.setTextColor(212, 175, 55); // Gold color
+            doc.text('Questionnaire de Découverte', 20, 20);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(45, 45, 45);
+            doc.text(`Salon: ${salonName}`, 20, 35);
+            doc.text(`Contact: ${contactName}`, 20, 42);
+            doc.text(`Date: ${meetingDate}`, 20, 49);
+            
+            let yPosition = 60;
+            
+            // Collect and write answers
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                const sectionTitle = section.querySelector('.section-title').textContent;
+                
+                doc.setFontSize(14);
+                doc.setTextColor(212, 175, 55);
+                doc.text(sectionTitle, 20, yPosition);
+                yPosition += 10;
+                
+                const questions = section.querySelectorAll('.question');
+                questions.forEach(question => {
+                    const questionText = question.querySelector('.question-text').textContent;
+                    const checkedInputs = question.querySelectorAll('input:checked, textarea');
+                    
+                    if (checkedInputs.length > 0) {
+                        doc.setFontSize(10);
+                        doc.setTextColor(26, 26, 26);
+                        
+                        const lines = doc.splitTextToSize(questionText, 170);
+                        lines.forEach(line => {
+                            if (yPosition > 280) {
+                                doc.addPage();
+                                yPosition = 20;
+                            }
+                            doc.text(line, 20, yPosition);
+                            yPosition += 6;
+                        });
+                        
+                        doc.setTextColor(85, 85, 85);
+                        checkedInputs.forEach(input => {
+                            let answerText = '';
+                            if (input.type === 'radio' || input.type === 'checkbox') {
+                                const label = input.nextElementSibling;
+                                answerText = label ? label.textContent : '';
+                            } else if (input.tagName === 'TEXTAREA' && input.value.trim()) {
+                                answerText = input.value.trim();
+                            }
+                            
+                            if (answerText) {
+                                const answerLines = doc.splitTextToSize(`• ${answerText}`, 165);
+                                answerLines.forEach(line => {
+                                    if (yPosition > 280) {
+                                        doc.addPage();
+                                        yPosition = 20;
+                                    }
+                                    doc.text(line, 25, yPosition);
+                                    yPosition += 5;
+                                });
+                            }
+                        });
+                        
+                        yPosition += 5;
+                    }
+                });
+                
+                yPosition += 5;
+            });
+            
+            doc.save(`Questionnaire_${salonName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+            showNotification('✓ PDF exporté avec succès');
+        }
+
+        // Update progress bar on scroll
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('meetingDate').value = today;
+            
+            // Try to load saved data
+            const savedData = localStorage.getItem('questionnaireData');
+            if (savedData) {
+                if (confirm('Une sauvegarde a été détectée. Voulez-vous la charger ?')) {
+                    loadProgress();
+                }
+            }
+            
+            // Start auto-save
+            initAutoSave();
+        });
+
+        // Save before closing
+        window.addEventListener('beforeunload', () => {
+            saveProgress(true);
+        });
+    </script>
+</body>
+</html>
